@@ -3,22 +3,20 @@
 require_once "conexion.php";
 header("Content-Type: application/json; charset=utf-8");
 
-$id = $_POST["id"];
-$sku = $_POST["sku"];
-$nombre = $_POST["nombre"];
-$categoria_id = $_POST["categoria_id"];
-$precio = $_POST["precio_unitario"];
-$stock_minimo = $_POST["stock_minimo"];
+$id = $_POST["id"] ?? 0;
+$sku = $_POST["sku"] ?? "";
+$nombre = $_POST["nombre"] ?? "";
+$categoria_id = $_POST["categoria_id"] ?? 0;
+$precio = $_POST["precio_unitario"] ?? 0;
+$stock_minimo = $_POST["stock_minimo"] ?? 0;
 
-$sql = "UPDATE productos 
-        SET sku = '" . $sku . "', 
-            nombre = '" . $nombre . "', 
-            categoria_id = " . $categoria_id . ", 
-            precio_unitario = " . $precio . ", 
-            stock_minimo = " . $stock_minimo . " 
-        WHERE id = " . $id;
+$sql = "UPDATE productos
+        SET sku = ?, nombre = ?, categoria_id = ?, precio_unitario = ?, stock_minimo = ?
+        WHERE id = ?";
 
-$ejec = $con->query($sql);
+$stmt = $con->prepare($sql);
+$stmt->bind_param("ssidii", $sku, $nombre, $categoria_id, $precio, $stock_minimo, $id);
+$ejec = $stmt->execute();
 
 if ($ejec) {
     echo json_encode([
