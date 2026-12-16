@@ -1,0 +1,11 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: rgb(16, 16, 158);
+    text-align: center;
+    color: white;
+    padding: 10px 1px;
+}
