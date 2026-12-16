@@ -5,7 +5,9 @@ function pintarTabla(productos) {
     var tabla = document.getElementById("tablaProductos");
     var filas = "";
     productos.forEach(function (p) {
-        var estado = p.stock_actual <= p.stock_minimo
+        var stockActual = Number(p.stock_actual);
+        var stockMinimo = Number(p.stock_minimo);
+        var estado = stockActual <= stockMinimo
             ? '<span class="badge bg-danger">Crítico</span>'
             : '<span class="badge bg-success">Óptimo</span>';
         filas += "<tr>" +
@@ -13,9 +15,13 @@ function pintarTabla(productos) {
             "<td>" + p.nombre + "</td>" +
             "<td>" + p.categoria + "</td>" +
             "<td>$" + p.precio_unitario + "</td>" +
-            "<td>" + p.stock_actual + "</td>" +
+            "<td>" + stockActual + "</td>" +
             "<td>" + estado + "</td>" +
             "<td>" +
+            '<button class="btn btn-sm btn-outline-success me-1" ' +
+            'onclick="cambiarStock(' + p.id + ', \'ENTRADA\')">+1 Stock</button>' +
+            '<button class="btn btn-sm btn-outline-warning me-1" ' +
+            'onclick="cambiarStock(' + p.id + ', \'SALIDA\')">-1 Stock</button>' +
             '<button class="btn btn-sm btn-outline-primary me-1" ' +
             'data-id="' + p.id + '" onclick="modificarRegistro(\'' + p.sku + '\')">Modificar</button>' +
             '<button class="btn btn-sm btn-outline-danger btn-eliminar" ' +
@@ -30,15 +36,52 @@ function actualizarKPI(productos) {
     var alertas = 0;
     var valor = 0;
     productos.forEach(function (p) {
-        if (p.stock_actual <= p.stock_minimo) {
+        var stockActual = Number(p.stock_actual);
+        var stockMinimo = Number(p.stock_minimo);
+        var precio = Number(p.precio_unitario);
+        if (stockActual <= stockMinimo) {
             alertas++;
         }
-        valor += p.precio_unitario * p.stock_actual;
+        valor += precio * stockActual;
     });
     document.getElementById("kpiTotal").textContent = productos.length;
     document.getElementById("kpiAlertas").textContent = alertas;
     document.getElementById("kpiValor").textContent = "$" + valor.toFixed(2);
 }
+
+function cambiarStock(idProducto, tipoMovimiento) {
+    var prod = listaProductos.find(function (item) {
+        return Number(item.id) === Number(idProducto);
+    });
+    if (!prod) {
+        return;
+    }
+
+    var sol = new XMLHttpRequest();
+    var datos = new FormData();
+
+    datos.append("producto_id", prod.id);
+    datos.append("tipo_movimiento", tipoMovimiento);
+    datos.append("cantidad", 1);
+    datos.append("observaciones", tipoMovimiento === "ENTRADA" ? "Entrada de 1 unidad" : "Salida de 1 unidad");
+
+    sol.addEventListener("load", function () {
+        if (sol.readyState === 4 && sol.status === 200) {
+            var respuesta = JSON.parse(sol.responseText);
+            if (respuesta.status === "success") {
+                prod.stock_actual = respuesta.stock_actual;
+                pintarTabla(listaProductos);
+                actualizarKPI(listaProductos);
+                cargarTabla();
+            } else {
+                alert(respuesta.mensaje);
+            }
+        }
+    });
+    sol.open("POST", "api/movimiento_registrar.php");
+    sol.send(datos);
+}
+
 
 function cargarTabla() {
     var sol = new XMLHttpRequest();
