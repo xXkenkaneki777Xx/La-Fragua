@@ -247,6 +247,15 @@ function modificarRegistro(sku) {
         '          <label class="form-label">Precio unitario</label>' +
         '          <input type="number" step="0.01" min="0" class="form-control" id="edit_precio_unitario" value="' + p.precio_unitario + '" required>' +
         '        </div>' +
+        '        <div class="col-6 col-md-2">' +
+        '          <label class="form-label">Stock actual</label>' +
+        '          <input type="number" min="0" class="form-control" id="edit_stock_actual" value="' + p.stock_actual + '" required>' +
+        '        </div>' +
+        '        <div class="col-6 col-md-2">' +
+        '          <label class="form-label">Stock mínimo</label>' +
+        '          <input type="number" min="0" class="form-control" id="edit_stock_minimo" value="' + p.stock_minimo + '" required>' +
+        '        </div>' +
+
         '        <div class="col-6 col-md-4">' +
         '          <label class="form-label">Stock mínimo</label>' +
         '          <input type="number" min="0" class="form-control" id="edit_stock_minimo" value="' + p.stock_minimo + '" required>' +
@@ -270,7 +279,9 @@ function guardarModificacion() {
     datos.append("nombre", document.getElementById("edit_nombre").value);
     datos.append("categoria_id", document.getElementById("edit_categoria_id").value);
     datos.append("precio_unitario", document.getElementById("edit_precio_unitario").value);
+    datos.append("stock_actual", document.getElementById("edit_stock_actual").value);
     datos.append("stock_minimo", document.getElementById("edit_stock_minimo").value);
+
 
     sol.addEventListener("load", function () {
         if (sol.readyState === 4 && sol.status === 200) {
